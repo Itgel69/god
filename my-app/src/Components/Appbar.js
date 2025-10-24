@@ -13,6 +13,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import MoreIcon from "@mui/icons-material/MoreVert";
+import Brightness4Icon from "@mui/icons-material/Brightness4";
+import Brightness7Icon from "@mui/icons-material/Brightness7";
 import CircularProgress from "@mui/material/CircularProgress";
 
 const Search = styled("div")(({ theme }) => ({
@@ -63,7 +65,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-export default function PrimarySearchAppBar({ onLogout, onSearch }) {
+export default function PrimarySearchAppBar({ onLogout, onSearch, onToggleDarkMode, darkMode }) {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] = React.useState(null);
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -202,6 +204,14 @@ export default function PrimarySearchAppBar({ onLogout, onSearch }) {
             )}
           </Search>
           <Box sx={{ flexGrow: 1 }} />
+          <IconButton
+            size="large"
+            aria-label="toggle dark mode"
+            onClick={onToggleDarkMode}
+            className="text-white hover:text-yellow-400 mr-2"
+          >
+            {darkMode ? <Brightness7Icon /> : <Brightness4Icon />}
+          </IconButton>
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
             <IconButton
               size="large"

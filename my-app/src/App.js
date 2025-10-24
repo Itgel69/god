@@ -1,11 +1,15 @@
 import { useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { CssBaseline } from "@mui/material";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Auth from "./Components/auth";
 import PrimarySearchAppBar from "./Components/Appbar";
 import ResponsiveGrid from "./Components/Grid";
 import Profile from "./Components/Profile";
 
-function AppContent() {
+function AppContent({ darkMode, setDarkMode }) {
   const [userId, setUserId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
@@ -41,6 +45,10 @@ function AppContent() {
     setSearchQuery(query);
   };
 
+  const toggleDarkMode = () => {
+    setDarkMode(!darkMode);
+  };
+
   return (
     <Routes>
       <Route
@@ -52,8 +60,8 @@ function AppContent() {
         element={
           userId ? (
             <>
-              <PrimarySearchAppBar onLogout={handleLogout} onSearch={handleSearch} />
-              <ResponsiveGrid userId={userId} searchQuery={searchQuery} />
+              <PrimarySearchAppBar onLogout={handleLogout} onSearch={handleSearch} onToggleDarkMode={toggleDarkMode} darkMode={darkMode} />
+              <ResponsiveGrid userId={userId} searchQuery={searchQuery} darkMode={darkMode} />
             </>
           ) : (
             <Navigate to="/login" replace />
@@ -65,8 +73,8 @@ function AppContent() {
         element={
           userId ? (
             <>
-              <PrimarySearchAppBar onLogout={handleLogout} onSearch={handleSearch} />
-              <Profile userId={userId} />
+              <PrimarySearchAppBar onLogout={handleLogout} onSearch={handleSearch} onToggleDarkMode={toggleDarkMode} darkMode={darkMode} />
+              <Profile userId={userId} darkMode={darkMode} />
             </>
           ) : (
             <Navigate to="/login" replace />
@@ -82,10 +90,22 @@ function AppContent() {
 }
 
 function App() {
+  const [darkMode, setDarkMode] = useState(false);
+
+  const theme = createTheme({
+    palette: {
+      mode: darkMode ? 'dark' : 'light',
+    },
+  });
+
   return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <BrowserRouter>
+        <AppContent darkMode={darkMode} setDarkMode={setDarkMode} />
+      </BrowserRouter>
+      <ToastContainer position="top-right" autoClose={3000} />
+    </ThemeProvider>
   );
 }
 

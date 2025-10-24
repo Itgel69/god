@@ -14,12 +14,12 @@ app.use("/", route);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 mongoose
-  .connect(process.env.MONGODB_URI, {
+  .connect(process.env.MONGODB_URI || "mongodb://localhost:27017/social_app", {
     bufferCommands: false,
     serverSelectionTimeoutMS: 5000,
   })
   .then(() => {
-    console.log("Database connected to:", process.env.MONGODB_URI);
+    console.log("Database connected to:", process.env.MONGODB_URI || "mongodb://localhost:27017/social_app");
   })
   .catch((err) => {
     console.error("Database connection error:", err.message);

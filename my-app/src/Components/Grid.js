@@ -14,23 +14,27 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import CircularProgress from "@mui/material/CircularProgress";
+import Pagination from "@mui/material/Pagination";
+import Skeleton from "@mui/material/Skeleton";
 import axios from "axios";
+import { toast } from "react-toastify";
 
-const StyledCard = styled(Card)(({ theme }) => ({
-  width: "320px", // Fixed width
+const StyledCard = styled(Card)(({ theme, darkMode }) => ({
+  width: "320px",
   minWidth: "320px",
   maxWidth: "320px",
-  height: "360px", // Fixed height
+  height: "360px",
   minHeight: "360px",
   maxHeight: "360px",
   borderRadius: "16px",
   boxShadow: "0 6px 20px rgba(0, 0, 0, 0.15)",
   transition: "transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out",
-  backgroundColor: "white",
-  boxSizing: "border-box", // Ensure padding/borders are included
+  backgroundColor: darkMode ? "#333" : "white",
+  color: darkMode ? "#fff" : "#000",
+  boxSizing: "border-box",
   display: "flex",
   flexDirection: "column",
-  overflow: "hidden", // Prevent content overflow
+  overflow: "hidden",
   [theme.breakpoints.down("sm")]: {
     width: "100%",
     minWidth: "100%",
@@ -42,7 +46,7 @@ const StyledCard = styled(Card)(({ theme }) => ({
 }));
 
 const StyledCardContent = styled(CardContent)({
-  height: "120px", // Fixed height for username + description
+  height: "120px",
   minHeight: "120px",
   maxHeight: "120px",
   padding: "12px",
@@ -51,10 +55,10 @@ const StyledCardContent = styled(CardContent)({
 });
 
 const StyledDescriptionContainer = styled("div")({
-  height: "80px", // Fixed height for description
+  height: "80px",
   minHeight: "80px",
   maxHeight: "80px",
-  overflowY: "auto", // Scrollable description
+  overflowY: "auto",
   "&::-webkit-scrollbar": {
     width: "6px",
   },
@@ -82,7 +86,7 @@ const StyledButton = styled(Button)(({ theme }) => ({
   },
 }));
 
-export default function ResponsiveGrid({ userId, searchQuery = "" }) {
+export default function ResponsiveGrid({ userId, searchQuery = "", darkMode }) {
   const [posts, setPosts] = React.useState([]);
   const [description, setDescription] = React.useState("");
   const [imageFile, setImageFile] = React.useState(null);
@@ -92,6 +96,9 @@ export default function ResponsiveGrid({ userId, searchQuery = "" }) {
   const [editPost, setEditPost] = React.useState(null);
   const [editDescription, setEditDescription] = React.useState("");
   const [editImageFile, setEditImageFile] = React.useState(null);
+  const [page, setPage] = React.useState(1);
+  const [totalPages, setTotalPages] = React.useState(1);
+  const postsPerPage = 10;
 
   React.useEffect(() => {
     console.log("Grid received searchQuery:", searchQuery);
@@ -114,13 +121,14 @@ export default function ResponsiveGrid({ userId, searchQuery = "" }) {
     };
     const fetchPosts = async () => {
       try {
-        const url = `http://localhost:8000/posts${searchQuery ? `?query=${encodeURIComponent(searchQuery)}` : ''}`;
+        const url = `http://localhost:8000/posts?page=${page}&limit=${postsPerPage}${searchQuery ? `&query=${encodeURIComponent(searchQuery)}` : ''}`;
         console.log("Fetching posts from:", url, "with userId:", userId, "token:", localStorage.getItem("token"));
         const response = await axios.get(url, {
           headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
         });
         console.log("Posts fetched response:", response.data);
-        setPosts(Array.isArray(response.data) ? response.data : []);
+        setPosts(Array.isArray(response.data.posts) ? response.data.posts : []);
+        setTotalPages(response.data.totalPages || 1);
       } catch (err) {
         console.error("Failed to fetch posts:", err);
         setPosts([]);
@@ -134,7 +142,7 @@ export default function ResponsiveGrid({ userId, searchQuery = "" }) {
       setLoading(false);
       setError("No user ID provided");
     }
-  }, [userId, searchQuery]);
+  }, [userId, searchQuery, page]);
 
   const handleImageUpload = async () => {
     if (!imageFile) return;
@@ -298,7 +306,7 @@ export default function ResponsiveGrid({ userId, searchQuery = "" }) {
           {Array.isArray(posts) && posts.length > 0 ? (
             posts.map((post) => (
               <Grid item key={post._id} xs={4} sm={4} md={3}>
-                <StyledCard>
+                <StyledCard darkMode={darkMode}>
                   <CardMedia
                     sx={{
                       height: "180px", // Fixed image height
@@ -358,6 +366,17 @@ export default function ResponsiveGrid({ userId, searchQuery = "" }) {
             </Typography>
           )}
         </Grid>
+      )}
+      {totalPages > 1 && (
+        <Box className="flex justify-center mt-8">
+          <Pagination
+            count={totalPages}
+            page={page}
+            onChange={(event, value) => setPage(value)}
+            color="primary"
+            className="text-yellow-400"
+          />
+        </Box>
       )}
       <Dialog open={!!editPost} onClose={() => setEditPost(null)} className="rounded-2xl">
         <DialogTitle className="text-gray-800 font-bold">Edit Post</DialogTitle>
